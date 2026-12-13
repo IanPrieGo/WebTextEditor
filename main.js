@@ -1,62 +1,49 @@
-let Editor;
-let EditorContent;
 let Label1;
-let NumsColumn;
-
-let editorIsSelected = false;
-let lines = [];
-
-let lineCurrentIndex = -1;
-let globalCursorPosition = 1;
-let localCursorPosition = 1;
-
+let Editor;
 
 document.addEventListener("DOMContentLoaded", (e) => {
     Label1 = document.getElementById("label1");
-    Editor = document.getElementById("editor");    
-    EditorContent = document.getElementById("linesColumn");
-    NumsColumn = document.getElementById("numsColumn");
+	
+    Editor = new EDITOR(
+		document.getElementById("editor"),
+		document.getElementById("linesColumn"),
+		document.getElementById("numsColumn")
+	);    
 
-    console.log(EditorContent);
 
-    addLine("Falta añadir mejores controles para el cursor, y mejor sistema para localizar en el editor");
+    Editor.addLine("Falta añadir mejores controles para el cursor, y mejor sistema para localizar en el editor");
 
-    console.log(lines)
+    console.log(Editor)
 
-    updateEditor();
-
-    globalCursorPosition = getTotalLinesSize();
-    localCursorPosition = getTotalLinesSize();
-
-    initCursorPosition();
+    Editor.update();
 
     let elements = [
-            "<p>Current line index: " + lineCurrentIndex + "</p>",
-            "<p>Current Lines: " + lines.length + "</p>",
-            "<p>GLOBAL Cursor Position: " + globalCursorPosition +"</p>",
-            "<p>LOCAL Cursor Position: " + localCursorPosition +"</p>"
+            "<p>Current line index: " + Editor.currentLineIndex + "</p>",
+            "<p>Current Lines: " + Editor.lines.length + "</p>",
+            "<p>GLOBAL Cursor Position: " + Editor.globalCursorPosition +"</p>",
+            "<p>LOCAL Cursor Position: " + Editor.localCursorPosition +"</p>"
         ]
     Label1.innerHTML=elements.join("");
-    for (let line of lines){
+    for (let line of Editor.lines){
         Label1.innerHTML += "<h1>" + line + "</h1>"
     }
 
 });
 
-document.addEventListener("click", (e) => {
-    console.log(e.target.id)
+// document.addEventListener("click", (e) => {
+    // console.log(e.target.id)
 
-    if (clickOnEditor(e) && !editorIsSelected){
-        editorIsSelected = true;
-        Editor.style.borderColor = "rgb(224, 96, 96)";
-        // console.log(editorIsSelected);
-    } 
-    else if (!clickOnEditor(e) && editorIsSelected){
-        editorIsSelected = false;
-        Editor.style.borderColor = "transparent";
-        // console.log(editorIsSelected);
-    }
-});
+    // if (clickOnEditor(e) && !Editor.isSelected){
+        // Editor.isSelected = true;
+        // Editor.style.borderColor = "rgb(224, 96, 96)";
+        // // console.log(Editor.isSelected);
+    // } 
+    // else if (!clickOnEditor(e) && Editor.isSelected){
+        // Editor.isSelected = false;
+        // Editor.style.borderColor = "transparent";
+        // // console.log(Editor.isSelected);
+    // }
+// });
 
 function clickOnEditor(e){
     return (
@@ -78,16 +65,17 @@ document.addEventListener("keydown", (e) => {
     
     e.preventDefault();
     
-    if(editorIsSelected){
+    if(Editor.isSelected){
         
-        EditorContent.innerHTML = '';
-        NumsColumn.innerHTML = '';
+        Editor.linesColumn.innerHTML = '';
+        Editor.numsColumn.innerHTML = '';
         switch(e.key){
             case "Enter":
-                addLine()
+                Editor.addLine()
+				console.log("El Pipe");
                 break;
             case "Backspace":
-                erase()
+                Editor.erase()
                 break;
             case "CapsLock":
             case "Shift":
@@ -99,50 +87,40 @@ document.addEventListener("keydown", (e) => {
             case "ArrowRight":
             case "ArrowUp":
             case "ArrowDown":
-                moveCursor(e.key);
+                Editor.moveCursor(e.key);
                 break;
             case "Tab":
-                write("   ")
+                Editor.write("   ")
                 break;
             case " ":
-                write(" ")
+                Editor.write(" ")
                 break;
             default:
-                write(e.key)
+               Editor.write(e.key)
 
                 break;
         }
 
         
-        updateEditor();
+        Editor.update();
 
 
-        let elements = [
-            "<p>Current line index: " + lineCurrentIndex + "</p>",
-            "<p>Current Lines: " + lines.length + "</p>",
-            "<p>GLOBAL Cursor Position: " + globalCursorPosition +"</p>",
-            "<p>LOCAL Cursor Position: " + localCursorPosition +"</p>"
+    let elements = [
+            "<p>Current line index: " + Editor.currentLineIndex + "</p>",
+            "<p>Current Lines: " + Editor.lines.length + "</p>",
+            "<p>GLOBAL Cursor Position: " + Editor.globalCursorPosition +"</p>",
+            "<p>LOCAL Cursor Position: " + Editor.localCursorPosition +"</p>"
         ]
-        Label1.innerHTML=elements.join("");
-        for (let line of lines){
-            Label1.innerHTML += "<h1>" + line + "</h1>"
-        }
+    Label1.innerHTML=elements.join("");
+    for (let line of Editor.lines){
+        Label1.innerHTML += "<h1>" + line + "</h1>"
+    }
         
     }
 
 });
 
 
-function updateEditor(){
-       let i = 0;
-        for(line of lines){
-            line.updatePosition(i);
-            if (line instanceof Line){
-                EditorContent.innerHTML += line.toHTML();
-                NumsColumn.innerHTML += `<p class="number">${i}</p>`
-            }
-            i++;
-        }
-}
+
 
 

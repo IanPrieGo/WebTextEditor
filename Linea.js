@@ -1,6 +1,7 @@
-class Line{
-    constructor(position, content){
-        this.position = position;
+class Linea{
+    constructor(position, content, parent){
+		// this.parentEditor = parent;
+        // this.position = position;
         this.content = "";
         if (content != undefined){
             this.content = content
@@ -19,13 +20,13 @@ class Line{
         let finalContent = this.content;
         let mod = "";
 
-        if (lineCurrentIndex == this.position){
-            mod = `id="currentLine"`;
-        }
+        // if (this.parentEditor.currentLineIndex == this.position){
+            // mod = `id="currentLine"`;
+        // }
 
-        if (this.position == lineCurrentIndex){
-            finalContent+= `<div class="ghostChar" id="cursorHolder">[]</div>`
-        }
+        // if (this.position == this.parentEditor.currentLineIndex){
+            // finalContent+= `<div class="ghostChar" id="cursorHolder">[]</div>`
+        // }
 
         return `<div class="line" ${mod}> ${finalContent}  </div>`
     }
